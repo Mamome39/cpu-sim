@@ -1,5 +1,7 @@
 # Architecture
 
+![cpu-sim architecture](architecture.svg)
+
 ## Design Philosophy
 
 The simulator models **real hardware semantics**, not a functional step-through:

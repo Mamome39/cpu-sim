@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 796" width="1000" height="796" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>cpu-sim architecture</title>
+  <desc>RV32I five-stage in-order pipeline with forwarding, hazard unit, branch predictor, and an L1/L2 memory hierarchy, driven by Core::tick().</desc>
+  <defs>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3b6fd4"/></marker>
+    <marker id="aA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c98a0f"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e9a5b"/></marker>
+    <marker id="aP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a52c8"/></marker>
+    <marker id="aK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7480"/></marker>
+  </defs>
+
+  <rect width="1000" height="796" fill="#ffffff"/>
+  <text x="500" y="24" text-anchor="middle" font-size="18" font-weight="700" fill="#1f2933">cpu-sim: RV32I 5-stage in-order core</text>
+
+  <!-- ===== Core container ===== -->
+  <rect x="50" y="40" width="900" height="305" rx="12" fill="none" stroke="#b8bec6" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="64" y="58" font-size="12" fill="#52606d"><tspan font-weight="700">Core::tick()</tspan>: every stage evaluate() first, then every stage latch()</text>
+
+  <!-- Branch predictor -->
+  <rect x="70" y="68" width="220" height="52" rx="8" fill="#f1e8fb" stroke="#8a52c8" stroke-width="1.5"/>
+  <text x="180" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#4a2275">Branch predictor</text>
+  <text x="180" y="105" text-anchor="middle" font-size="11" fill="#4a2275">BTB (64) + bimodal 2-bit (256)</text>
+  <line x1="140" y1="120" x2="140" y2="148" stroke="#8a52c8" stroke-width="1.8" marker-end="url(#aP)"/>
+  <text x="148" y="136" font-size="10" fill="#4a2275">predict in IF</text>
+  <polyline points="450,150 450,94 292,94" fill="none" stroke="#8a52c8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#aP)"/>
+  <text x="300" y="88" font-size="10" fill="#4a2275">train / resolve in EX</text>
+
+  <!-- SimStats -->
+  <rect x="650" y="68" width="190" height="52" rx="8" fill="#f0f1f3" stroke="#7b8794" stroke-width="1.5"/>
+  <text x="745" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#323f4b">SimStats probe</text>
+  <text x="745" y="105" text-anchor="middle" font-size="11" fill="#323f4b">cycles, retired, branch hit / miss</text>
+  <polyline points="560,150 560,94 648,94" fill="none" stroke="#6b7480" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#aK)"/>
+
+  <!-- Pipeline stages -->
+  <g stroke="#3b6fd4" stroke-width="1.8" fill="#e8f0fe">
+    <rect x="70"  y="150" width="140" height="80" rx="8"/>
+    <rect x="250" y="150" width="140" height="80" rx="8"/>
+    <rect x="430" y="150" width="140" height="80" rx="8"/>
+    <rect x="610" y="150" width="140" height="80" rx="8"/>
+    <rect x="790" y="150" width="140" height="80" rx="8"/>
+  </g>
+  <g text-anchor="middle" fill="#1a3a7a">
+    <text x="140" y="176" font-size="17" font-weight="700">IF</text>
+    <text x="140" y="196" font-size="11">PC, fetch</text>
+    <text x="140" y="211" font-size="11">next-PC select</text>
+    <text x="320" y="176" font-size="17" font-weight="700">ID</text>
+    <text x="320" y="196" font-size="11">decode</text>
+    <text x="320" y="211" font-size="11">regfile read</text>
+    <text x="500" y="176" font-size="17" font-weight="700">EX</text>
+    <text x="500" y="196" font-size="11">ALU, branch compare</text>
+    <text x="500" y="211" font-size="11">mispredict flush</text>
+    <text x="680" y="176" font-size="17" font-weight="700">MEM</text>
+    <text x="680" y="196" font-size="11">load / store</text>
+    <text x="680" y="211" font-size="11">byte / half / word</text>
+    <text x="860" y="176" font-size="17" font-weight="700">WB</text>
+    <text x="860" y="196" font-size="11">regfile write</text>
+    <text x="860" y="211" font-size="11">retire</text>
+  </g>
+  <!-- stage-to-stage arrows with pipeline latches -->
+  <g stroke="#3b6fd4" stroke-width="1.8" marker-end="url(#aB)">
+    <line x1="210" y1="190" x2="248" y2="190"/>
+    <line x1="390" y1="190" x2="428" y2="190"/>
+    <line x1="570" y1="190" x2="608" y2="190"/>
+    <line x1="750" y1="190" x2="788" y2="190"/>
+  </g>
+  <g fill="#3b6fd4">
+    <rect x="223" y="166" width="14" height="48" rx="2"/>
+    <rect x="403" y="166" width="14" height="48" rx="2"/>
+    <rect x="583" y="166" width="14" height="48" rx="2"/>
+    <rect x="763" y="166" width="14" height="48" rx="2"/>
+  </g>
+  <g text-anchor="middle" font-size="10" fill="#1a3a7a">
+    <text x="230" y="244">IF/ID</text>
+    <text x="410" y="244">ID/EX</text>
+    <text x="590" y="244">EX/MEM</text>
+    <text x="770" y="244">MEM/WB</text>
+  </g>
+
+  <!-- Hazard unit -->
+  <rect x="250" y="270" width="140" height="62" rx="8" fill="#fff4dc" stroke="#c98a0f" stroke-width="1.5"/>
+  <text x="320" y="291" text-anchor="middle" font-size="13" font-weight="700" fill="#6b4700">HazardUnit</text>
+  <text x="320" y="308" text-anchor="middle" font-size="11" fill="#6b4700">load-use detect</text>
+  <text x="320" y="322" text-anchor="middle" font-size="11" fill="#6b4700">1-cycle stall + bubble</text>
+  <line x1="320" y1="270" x2="320" y2="232" stroke="#c98a0f" stroke-width="1.8" marker-end="url(#aA)"/>
+
+  <!-- Forward unit -->
+  <rect x="430" y="270" width="140" height="62" rx="8" fill="#fff4dc" stroke="#c98a0f" stroke-width="1.5"/>
+  <text x="500" y="291" text-anchor="middle" font-size="13" font-weight="700" fill="#6b4700">ForwardUnit</text>
+  <text x="500" y="308" text-anchor="middle" font-size="11" fill="#6b4700">3 bypass paths</text>
+  <text x="500" y="322" text-anchor="middle" font-size="11" fill="#6b4700">EX/MEM, MEM/WB, WB</text>
+  <line x1="500" y1="270" x2="500" y2="232" stroke="#c98a0f" stroke-width="1.8" marker-end="url(#aA)"/>
+  <polyline points="590,216 590,300 572,300" fill="none" stroke="#c98a0f" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#aA)"/>
+  <polyline points="770,216 770,318 572,318" fill="none" stroke="#c98a0f" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#aA)"/>
+
+  <!-- Tracer -->
+  <rect x="790" y="270" width="140" height="62" rx="8" fill="#f0f1f3" stroke="#7b8794" stroke-width="1.5"/>
+  <text x="860" y="291" text-anchor="middle" font-size="13" font-weight="700" fill="#323f4b">Tracer</text>
+  <text x="860" y="308" text-anchor="middle" font-size="11" fill="#323f4b">Spike-format</text>
+  <text x="860" y="322" text-anchor="middle" font-size="11" fill="#323f4b">commit log</text>
+  <line x1="860" y1="232" x2="860" y2="268" stroke="#6b7480" stroke-width="1.8" marker-end="url(#aK)"/>
+  <text x="868" y="254" font-size="10" fill="#52606d">commit</text>
+
+  <!-- stage <-> L1 links and stall labels (sit in the gap) -->
+  <line x1="140" y1="232" x2="140" y2="414" stroke="#3b6fd4" stroke-width="1.8" marker-end="url(#aB)"/>
+  <text x="148" y="358" font-size="10" font-weight="700" fill="#1a3a7a">I-miss = front-end stall</text>
+  <text x="148" y="370" font-size="10" fill="#1a3a7a">PC held, IF/ID bubbled</text>
+  <line x1="680" y1="232" x2="680" y2="414" stroke="#3b6fd4" stroke-width="1.8" marker-end="url(#aB)"/>
+  <text x="688" y="358" font-size="10" font-weight="700" fill="#1a3a7a">D-miss = MEM stall</text>
+  <text x="688" y="370" font-size="10" fill="#1a3a7a">IF/ID/EX freeze, WB drains</text>
+
+  <g transform="translate(0,16)">
+  <!-- memory container -->
+  <rect x="50" y="360" width="900" height="305" rx="12" fill="none" stroke="#b8bec6" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="64" y="378" font-size="12" fill="#52606d"><tspan font-weight="700">memory/</tspan>: every level implements IMemory. Data is functional, timing is ready() / tick().</text>
+
+  <!-- I side -->
+  <rect x="70" y="400" width="200" height="62" rx="8" fill="#e6f6ec" stroke="#2e9a5b" stroke-width="1.5"/>
+  <text x="170" y="422" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">L1 I-cache</text>
+  <text x="170" y="439" text-anchor="middle" font-size="11" fill="#14532d">set-associative, tree-PLRU</text>
+  <text x="170" y="453" text-anchor="middle" font-size="11" fill="#14532d">read-only</text>
+  <rect x="70" y="490" width="200" height="50" rx="8" fill="#e6f6ec" stroke="#2e9a5b" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="170" y="511" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">Next-line prefetch</text>
+  <text x="170" y="527" text-anchor="middle" font-size="11" fill="#14532d">overlapped engine, optional</text>
+  <line x1="170" y1="490" x2="170" y2="464" stroke="#2e9a5b" stroke-width="1.5" marker-end="url(#aG)"/>
+
+  <!-- D side -->
+  <rect x="610" y="400" width="210" height="62" rx="8" fill="#e6f6ec" stroke="#2e9a5b" stroke-width="1.5"/>
+  <text x="715" y="422" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">L1 D-cache</text>
+  <text x="715" y="439" text-anchor="middle" font-size="11" fill="#14532d">set-associative, tree-PLRU</text>
+  <text x="715" y="453" text-anchor="middle" font-size="11" fill="#14532d">write-back timing</text>
+
+  <!-- L2 -->
+  <rect x="320" y="520" width="280" height="62" rx="8" fill="#e6f6ec" stroke="#2e9a5b" stroke-width="1.8"/>
+  <text x="460" y="543" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">UnifiedL2 (optional)</text>
+  <text x="460" y="560" text-anchor="middle" font-size="11" fill="#14532d">one shared cache, one arbitrated</text>
+  <text x="460" y="574" text-anchor="middle" font-size="11" fill="#14532d">L2Port per L1</text>
+  <polyline points="272,430 360,430 360,518" fill="none" stroke="#2e9a5b" stroke-width="1.8" marker-end="url(#aG)"/>
+  <polyline points="272,515 296,515 296,545 318,545" fill="none" stroke="#2e9a5b" stroke-width="1.5" marker-end="url(#aG)"/>
+  <polyline points="608,430 560,430 560,518" fill="none" stroke="#2e9a5b" stroke-width="1.8" marker-end="url(#aG)"/>
+  <text x="368" y="470" font-size="10" fill="#14532d">miss</text>
+  <text x="568" y="486" font-size="10" fill="#14532d">miss + writeback</text>
+
+  <!-- FlatMem -->
+  <rect x="380" y="610" width="160" height="40" rx="8" fill="#e6f6ec" stroke="#2e9a5b" stroke-width="1.5"/>
+  <text x="460" y="628" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">FlatMem</text>
+  <text x="460" y="642" text-anchor="middle" font-size="11" fill="#14532d">backing store, mem-latency</text>
+  <line x1="460" y1="582" x2="460" y2="608" stroke="#2e9a5b" stroke-width="1.8" marker-end="url(#aG)"/>
+  <text x="800" y="634" font-size="10" fill="#14532d" text-anchor="end">Without L2, each L1</text>
+  <text x="800" y="646" font-size="10" fill="#14532d" text-anchor="end">misses straight to FlatMem.</text>
+
+  </g>
+
+  <g transform="translate(0,16)">
+  <!-- ===== Layer strip ===== -->
+  <text x="50" y="688" font-size="12" fill="#52606d"><tspan font-weight="700">Layering</tspan>: only isa/ knows RV32I, so uarch/ and memory/ carry over to ARM untouched.</text>
+  <g stroke-width="1.5">
+    <rect x="50"  y="698" width="207" height="68" rx="8" fill="#fde8e8" stroke="#c0392b"/>
+    <rect x="281" y="698" width="207" height="68" rx="8" fill="#e8f0fe" stroke="#3b6fd4"/>
+    <rect x="512" y="698" width="207" height="68" rx="8" fill="#e6f6ec" stroke="#2e9a5b"/>
+    <rect x="743" y="698" width="207" height="68" rx="8" fill="#f0f1f3" stroke="#7b8794"/>
+  </g>
+  <g font-size="13" font-weight="700" text-anchor="middle">
+    <text x="153.5" y="718" fill="#7b241c">isa/rv32i</text>
+    <text x="384.5" y="718" fill="#1a3a7a">uarch/</text>
+    <text x="615.5" y="718" fill="#14532d">memory/</text>
+    <text x="846.5" y="718" fill="#323f4b">sim/</text>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <text x="153.5" y="737" fill="#7b241c">opcodes, encoding, decoder</text>
+    <text x="153.5" y="752" fill="#7b241c">(swap for isa/arm later)</text>
+    <text x="384.5" y="737" fill="#1a3a7a">stages, regfile, ALU, latches,</text>
+    <text x="384.5" y="752" fill="#1a3a7a">forward, hazard, predictor</text>
+    <text x="615.5" y="737" fill="#14532d">IMemory, FlatMem, Cache,</text>
+    <text x="615.5" y="752" fill="#14532d">tree-PLRU, UnifiedL2</text>
+    <text x="846.5" y="737" fill="#323f4b">Core, Tracer, ElfLoader,</text>
+    <text x="846.5" y="752" fill="#323f4b">SimConfig, SimStats</text>
+  </g>
+  </g>
+</svg>
